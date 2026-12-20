@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bus Booking - Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="{{ url_for('index') }}"
+          >Bus Booking Manager</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#nav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('index') }}">Bookings</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="{{ url_for('dashboard') }}"
+                >Dashboard</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container my-4">
+      <h3 class="mb-4">Analytics Dashboard</h3>
+
+      <!-- Summary cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card text-bg-primary shadow-sm">
+            <div class="card-body">
+              <div>Total Bookings</div>
+              <h3>{{ summary.bookings }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-success shadow-sm">
+            <div class="card-body">
+              <div>Total Revenue</div>
+              <h3>₹{{ '{:,.0f}'.format(summary.revenue) }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-warning shadow-sm">
+            <div class="card-body">
+              <div>Seats Booked</div>
+              <h3>{{ summary.seats }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card text-bg-info shadow-sm">
+            <div class="card-body">
+              <div>Avg. Booking Value</div>
+              <h3>₹{{ '{:,.0f}'.format(summary.avg_cost) }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">Bookings by Bus Type</div>
+            <div class="card-body"><canvas id="busChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">Revenue by Bus Type</div>
+            <div class="card-body"><canvas id="revenueChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">
+              Monthly Revenue (by travel month)
+            </div>
+            <div class="card-body"><canvas id="monthChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">Top 5 Routes</div>
+            <div class="card-body"><canvas id="routeChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+      new Chart(document.getElementById('busChart'), {
+          type: 'bar',
+          data: {
+              labels: {{ bus_labels | tojson }},
+              datasets: [{ label: 'Bookings', data: {{ bus_counts | tojson }} }]
+          },
+          options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      new Chart(document.getElementById('revenueChart'), {
+          type: 'doughnut',
+          data: {
+              labels: {{ bus_labels | tojson }},
+              datasets: [{ label: 'Revenue (₹)', data: {{ bus_revenue | tojson }} }]
+          }
+      });
+
+      new Chart(document.getElementById('monthChart'), {
+          type: 'line',
+          data: {
+              labels: {{ month_labels | tojson }},
+              datasets: [{ label: 'Revenue (₹)', data: {{ month_revenue | tojson }}, tension: 0.3 }]
+          },
+          options: { scales: { y: { beginAtZero: true } } }
+      });
+
+      new Chart(document.getElementById('routeChart'), {
+          type: 'bar',
+          data: {
+              labels: {{ route_labels | tojson }},
+              datasets: [{ label: 'Bookings', data: {{ route_counts | tojson }} }]
+          },
+          options: {
+              indexAxis: 'y',
+              scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+          }
+      });
+    </script>
+  </body>
+</html>
